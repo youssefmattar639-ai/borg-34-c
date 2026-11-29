@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102a43">
+  <title>إدارة صيانة برج 34 ص</title>
+  <style>
+    *{box-sizing:border-box}body{margin:0;font-family:Tahoma,Arial,sans-serif;background:#f1f5f9;color:#1e293b}
+    .top{background:#102a43;color:#fff;padding:22px max(20px,calc((100% - 1150px)/2));display:flex;justify-content:space-between;align-items:center;gap:14px}
+    h1{font-size:25px;margin:0 0 7px}.top p{margin:0;color:#cbd5e1;font-size:14px}
+    button{font:inherit;border:0;border-radius:9px;padding:11px 17px;cursor:pointer;background:#102a43;color:#fff}
+    button.secondary{background:#e2e8f0;color:#1e293b}.wrap{max-width:1150px;margin:28px auto;padding:0 18px}
+    .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px;margin:18px 0 28px}
+    .card{background:white;border-radius:13px;padding:21px;box-shadow:0 3px 14px #0f172a0b;border-bottom:4px solid #2563eb}
+    .card span{display:block;color:#64748b;font-size:14px;margin-bottom:12px}.card strong{font-size:24px}
+    .panel{background:#fff;border-radius:13px;padding:20px;box-shadow:0 3px 14px #0f172a0b}
+    .panel-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+    h2{font-size:20px;margin:0 0 16px}.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:400px}
+    th,td{text-align:right;padding:13px;border-bottom:1px solid #e2e8f0}th{background:#f8fafc;color:#334155}
+    .muted{color:#64748b}.status{padding:10px 13px;border-radius:9px;background:#eff6ff;color:#1d4ed8;margin:14px 0}
+    .error{background:#fef2f2;color:#b91c1c}.login-shell{min-height:100vh;display:grid;place-items:center;padding:20px;background:linear-gradient(135deg,#102a43,#256080)}
+    .login{width:min(100%,420px);background:white;border-radius:18px;padding:30px;box-shadow:0 15px 45px #0003}
+    .login h1{color:#102a43;text-align:center}.login p{text-align:center;color:#64748b;margin:8px 0 25px}
+    label{display:block;margin:15px 0 7px;font-size:14px}input{width:100%;padding:13px;border:1px solid #cbd5e1;border-radius:8px;font:inherit}
+    .login button{width:100%;margin-top:20px;padding:13px}.hidden{display:none!important}footer{text-align:center;color:#64748b;padding:25px;font-size:13px}
+    @media(max-width:650px){.grid{grid-template-columns:1fr}.top{padding:18px}.top h1{font-size:20px}.wrap{margin:20px auto}.panel{padding:15px}}
+  </style>
+</head>
+<body>
+  <section id="loginView" class="login-shell">
+    <form id="loginForm" class="login">
+      <h1>برج 34 ص</h1>
+      <p>نظام إدارة الصيانة والتحصيل المالي</p>
+      <label for="email">البريد الإلكتروني للمسؤول</label>
+      <input id="email" type="email" autocomplete="username" required placeholder="البريد الإلكتروني">
+      <label for="password">كلمة المرور</label>
+      <input id="password" type="password" autocomplete="current-password" required placeholder="كلمة المرور">
+      <div id="loginMessage" class="status hidden"></div>
+      <button type="submit" id="loginButton">تسجيل الدخول</button>
+    </form>
+  </section>
+
+  <main id="appView" class="hidden">
+    <header class="top">
+      <div><h1>برج 34 ص</h1><p>نظام إدارة الصيانة والتحصيل المالي</p></div>
+      <button id="logoutButton" class="secondary">تسجيل الخروج</button>
+    </header>
+    <div class="wrap">
+      <div id="appMessage" class="status">جاري تحميل بيانات الشقق...</div>
+      <section class="grid">
+        <div class="card"><span>عدد الشقق المسجلة</span><strong id="apartmentCount">—</strong></div>
+        <div class="card"><span>الاشتراك الشهري للشقة</span><strong>100 جنيه</strong></div>
+        <div class="card"><span>إجمالي الاشتراك المتوقع شهرياً</span><strong id="expectedTotal">—</strong></div>
+      </section>
+      <section class="panel">
+        <div class="panel-head"><h2>بيانات الشقق</h2><button id="refreshButton">تحديث البيانات</button></div>
+        <p class="muted">هذه نسخة أولية لاختبار تسجيل الدخول وقراءة بيانات جدول الشقق من Supabase.</p>
+        <div class="table-wrap">
+          <table><thead><tr><th>رقم الشقة</th><th>اسم المالك</th></tr></thead><tbody id="apartmentsBody"><tr><td colspan="2">جاري التحميل...</td></tr></tbody></table>
+        </div>
+      </section>
+      <footer>نظام إدارة وصيانة برج 34 ص</footer>
+    </div>
+  </main>
+
+  <script type="module">
+    import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+
+    const SUPABASE_URL = 'https://glagrggukkpsgnknkthk.supabase.co';
+    const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_jG6r0PgV2ill6vOx3da66Q_QPFQwAoO';
+    const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+
+    const loginView = document.getElementById('loginView');
+    const appView = document.getElementById('appView');
+    const loginForm = document.getElementById('loginForm');
+    const loginMessage = document.getElementById('loginMessage');
+    const appMessage = document.getElementById('appMessage');
+
+    function showMessage(el, message, isError=false) {
+      el.textContent = message;
+      el.classList.remove('hidden', 'error');
+      if (isError) el.classList.add('error');
+    }
+
+    function showApp(session) {
+      loginView.classList.toggle('hidden', !!session);
+      appView.classList.toggle('hidden', !session);
+      if (session) loadApartments();
+    }
+
+    async function loadApartments() {
+      showMessage(appMessage, 'جاري تحميل بيانات الشقق...');
+      const { data, error } = await supabase
+        .from('apartments')
+        .select('apartment_no, owner_name')
+        .order('apartment_no', { ascending: true });
+
+      if (error) {
+        document.getElementById('apartmentsBody').innerHTML =
+          '<tr><td colspan="2">تعذر تحميل البيانات. راجع صلاحيات SELECT وسياسات RLS لجدول apartments.</td></tr>';
+        showMessage(appMessage, 'خطأ في قراءة الشقق: ' + error.message, true);
+        document.getElementById('apartmentCount').textContent = '—';
+        document.getElementById('expectedTotal').textContent = '—';
+        return;
+      }
+
+      const rows = data || [];
+      document.getElementById('apartmentCount').textContent = rows.length;
+      document.getElementById('expectedTotal').textContent = (rows.length * 100).toLocaleString('ar-EG') + ' جنيه';
+      const body = document.getElementById('apartmentsBody');
+      body.replaceChildren();
+
+      if (!rows.length) {
+        const tr = document.createElement('tr');
+        const td = document.createElement('td');
+        td.colSpan = 2; td.textContent = 'لا توجد شقق ظاهرة لهذا الحساب.';
+        tr.appendChild(td); body.appendChild(tr);
+      } else {
+        rows.forEach(apartment => {
+          const tr = document.createElement('tr');
+          const no = document.createElement('td');
+          const owner = document.createElement('td');
+          no.textContent = apartment.apartment_no ?? '';
+          owner.textContent = apartment.owner_name ?? '';
+          tr.append(no, owner); body.appendChild(tr);
+        });
+      }
+      showMessage(appMessage, 'تم الاتصال بقاعدة البيانات وقراءة ' + rows.length + ' شقة.');
+    }
+
+    loginForm.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const button = document.getElementById('loginButton');
+      button.disabled = true; button.textContent = 'جاري تسجيل الدخول...';
+      loginMessage.classList.add('hidden');
+      const { error } = await supabase.auth.signInWithPassword({
+        email: document.getElementById('email').value.trim(),
+        password: document.getElementById('password').value
+      });
+      button.disabled = false; button.textContent = 'تسجيل الدخول';
+      if (error) showMessage(loginMessage, 'تعذر تسجيل الدخول: ' + error.message, true);
+    });
+
+    document.getElementById('logoutButton').addEventListener('click', async () => {
+      await supabase.auth.signOut();
+    });
+    document.getElementById('refreshButton').addEventListener('click', loadApartments);
+
+    supabase.auth.onAuthStateChange((_event, session) => showApp(session));
+    const { data: { session } } = await supabase.auth.getSession();
+    showApp(session);
+  </script>
+</body>
+</html>
