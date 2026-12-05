@@ -1,155 +1,180 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#102a43">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#102a43" />
   <title>إدارة صيانة برج 34 ص</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
-    *{box-sizing:border-box}body{margin:0;font-family:Tahoma,Arial,sans-serif;background:#f1f5f9;color:#1e293b}
-    .top{background:#102a43;color:#fff;padding:22px max(20px,calc((100% - 1150px)/2));display:flex;justify-content:space-between;align-items:center;gap:14px}
-    h1{font-size:25px;margin:0 0 7px}.top p{margin:0;color:#cbd5e1;font-size:14px}
-    button{font:inherit;border:0;border-radius:9px;padding:11px 17px;cursor:pointer;background:#102a43;color:#fff}
-    button.secondary{background:#e2e8f0;color:#1e293b}.wrap{max-width:1150px;margin:28px auto;padding:0 18px}
-    .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px;margin:18px 0 28px}
-    .card{background:white;border-radius:13px;padding:21px;box-shadow:0 3px 14px #0f172a0b;border-bottom:4px solid #2563eb}
-    .card span{display:block;color:#64748b;font-size:14px;margin-bottom:12px}.card strong{font-size:24px}
-    .panel{background:#fff;border-radius:13px;padding:20px;box-shadow:0 3px 14px #0f172a0b}
-    .panel-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-    h2{font-size:20px;margin:0 0 16px}.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:400px}
-    th,td{text-align:right;padding:13px;border-bottom:1px solid #e2e8f0}th{background:#f8fafc;color:#334155}
-    .muted{color:#64748b}.status{padding:10px 13px;border-radius:9px;background:#eff6ff;color:#1d4ed8;margin:14px 0}
-    .error{background:#fef2f2;color:#b91c1c}.login-shell{min-height:100vh;display:grid;place-items:center;padding:20px;background:linear-gradient(135deg,#102a43,#256080)}
-    .login{width:min(100%,420px);background:white;border-radius:18px;padding:30px;box-shadow:0 15px 45px #0003}
-    .login h1{color:#102a43;text-align:center}.login p{text-align:center;color:#64748b;margin:8px 0 25px}
-    label{display:block;margin:15px 0 7px;font-size:14px}input{width:100%;padding:13px;border:1px solid #cbd5e1;border-radius:8px;font:inherit}
-    .login button{width:100%;margin-top:20px;padding:13px}.hidden{display:none!important}footer{text-align:center;color:#64748b;padding:25px;font-size:13px}
-    @media(max-width:650px){.grid{grid-template-columns:1fr}.top{padding:18px}.top h1{font-size:20px}.wrap{margin:20px auto}.panel{padding:15px}}
+    :root{--navy:#102a43;--blue:#176b87;--teal:#1c8c83;--bg:#f3f6fa;--card:#fff;--text:#172b4d;--muted:#68778d;--line:#e5ebf2;--red:#c2414b;--green:#16845b;--amber:#b7791f;--shadow:0 8px 24px rgba(16,42,67,.07)}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Tahoma,Arial,sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer}
+    .login-wrap{min-height:100vh;display:grid;place-items:center;padding:20px;background:linear-gradient(135deg,#102a43,#176b87)}
+    .login-card{background:#fff;width:min(420px,100%);padding:30px;border-radius:20px;box-shadow:var(--shadow)}.login-card h1{margin:0 0 8px;color:var(--navy)}.login-card p{color:var(--muted);margin:0 0 22px}
+    .app{display:none;min-height:100vh}.topbar{background:var(--navy);color:white;padding:15px 22px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.brand{font-size:20px;font-weight:700}.top-actions{display:flex;gap:10px;align-items:center}.layout{display:grid;grid-template-columns:230px 1fr;min-height:calc(100vh - 64px)}.sidebar{background:#fff;border-left:1px solid var(--line);padding:18px 12px}.nav-btn{width:100%;text-align:right;border:0;background:transparent;padding:13px 14px;border-radius:11px;color:#40536b;margin:3px 0;font-weight:600}.nav-btn.active,.nav-btn:hover{background:#e9f3f6;color:var(--blue)}.main{padding:24px;max-width:1500px;width:100%;margin:auto}.page-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:20px}.page-head h2{margin:0 0 5px}.muted{color:var(--muted);font-size:13px}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}.stat,.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:var(--shadow)}.stat .label{color:var(--muted);font-size:13px}.stat .value{font-size:27px;font-weight:800;margin-top:8px}.stat small{color:var(--muted)}.panel{margin-top:16px}.panel h3{margin:0 0 14px}.toolbar{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin-bottom:14px}.field{display:flex;flex-direction:column;gap:6px;margin-bottom:12px;min-width:0}.field label{font-size:13px;color:#53657b;font-weight:600}.field input,.field select,.field textarea,.toolbar input,.toolbar select{border:1px solid #d8e1eb;border-radius:9px;padding:10px 11px;background:white;color:var(--text);min-width:0}.field textarea{min-height:75px;resize:vertical}.btn{border:0;border-radius:9px;padding:10px 15px;background:var(--blue);color:white;font-weight:700}.btn.secondary{background:#e8eef4;color:#30465e}.btn.green{background:var(--green)}.btn.red{background:var(--red)}.btn.small{padding:7px 10px;font-size:12px}.btn:disabled{opacity:.55;cursor:not-allowed}.table-wrap{overflow:auto}table{border-collapse:collapse;width:100%;min-width:650px}th,td{padding:11px 10px;border-bottom:1px solid var(--line);text-align:right;font-size:13px;white-space:nowrap}th{background:#f7f9fc;color:#53657b;font-weight:700}.status{display:inline-block;padding:5px 9px;border-radius:20px;font-size:12px;background:#edf2f7}.status.good{background:#e5f5ed;color:#13764f}.status.bad{background:#fdebed;color:#ae303b}.status.warn{background:#fff5df;color:#986515}.empty{text-align:center;color:var(--muted);padding:25px}.hidden{display:none!important}.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}.form-grid .full{grid-column:1/-1}.notice{padding:11px 13px;border-radius:10px;background:#edf5f8;color:#28546a;margin:10px 0;font-size:13px}.error{background:#fff0f0;color:#a22}.success{background:#e9f8ef;color:#176b45}.modal-backdrop{position:fixed;inset:0;background:#102a4380;display:grid;place-items:center;padding:15px;z-index:10}.modal{background:#fff;border-radius:16px;padding:20px;width:min(600px,100%);max-height:90vh;overflow:auto}.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}.modal-head h3{margin:0}.close{border:0;background:#edf1f5;border-radius:8px;padding:7px 11px}.split{display:grid;grid-template-columns:1fr 1fr;gap:12px}.right{text-align:left}.footer-note{font-size:12px;color:var(--muted);margin-top:16px}
+    @media(max-width:900px){.layout{grid-template-columns:1fr}.sidebar{display:flex;overflow:auto;border-left:0;border-bottom:1px solid var(--line);padding:8px}.nav-btn{white-space:nowrap;width:auto;margin:0 3px}.main{padding:15px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media(max-width:560px){.grid{grid-template-columns:1fr 1fr;gap:9px}.stat{padding:13px}.stat .value{font-size:21px}.form-grid,.split{grid-template-columns:1fr}.topbar{padding:13px}.brand{font-size:17px}.main{padding:12px}.page-head h2{font-size:20px}}
   </style>
 </head>
 <body>
-  <section id="loginView" class="login-shell">
-    <form id="loginForm" class="login">
-      <h1>برج 34 ص</h1>
-      <p>نظام إدارة الصيانة والتحصيل المالي</p>
-      <label for="email">البريد الإلكتروني للمسؤول</label>
-      <input id="email" type="email" autocomplete="username" required placeholder="البريد الإلكتروني">
-      <label for="password">كلمة المرور</label>
-      <input id="password" type="password" autocomplete="current-password" required placeholder="كلمة المرور">
-      <div id="loginMessage" class="status hidden"></div>
-      <button type="submit" id="loginButton">تسجيل الدخول</button>
-    </form>
-  </section>
+<div id="loginScreen" class="login-wrap">
+  <form id="loginForm" class="login-card">
+    <h1>برج 34 ص</h1><p>تسجيل الدخول إلى نظام إدارة الصيانة</p>
+    <div class="field"><label>البريد الإلكتروني</label><input id="email" type="email" required autocomplete="username" placeholder="البريد الإلكتروني" /></div>
+    <div class="field"><label>كلمة المرور</label><input id="password" type="password" required autocomplete="current-password" placeholder="كلمة المرور" /></div>
+    <button class="btn" style="width:100%" type="submit">تسجيل الدخول</button>
+    <div id="loginMessage" class="notice hidden"></div>
+  </form>
+</div>
 
-  <main id="appView" class="hidden">
-    <header class="top">
-      <div><h1>برج 34 ص</h1><p>نظام إدارة الصيانة والتحصيل المالي</p></div>
-      <button id="logoutButton" class="secondary">تسجيل الخروج</button>
-    </header>
-    <div class="wrap">
-      <div id="appMessage" class="status">جاري تحميل بيانات الشقق...</div>
-      <section class="grid">
-        <div class="card"><span>عدد الشقق المسجلة</span><strong id="apartmentCount">—</strong></div>
-        <div class="card"><span>الاشتراك الشهري للشقة</span><strong>100 جنيه</strong></div>
-        <div class="card"><span>إجمالي الاشتراك المتوقع شهرياً</span><strong id="expectedTotal">—</strong></div>
-      </section>
-      <section class="panel">
-        <div class="panel-head"><h2>بيانات الشقق</h2><button id="refreshButton">تحديث البيانات</button></div>
-        <p class="muted">هذه نسخة أولية لاختبار تسجيل الدخول وقراءة بيانات جدول الشقق من Supabase.</p>
-        <div class="table-wrap">
-          <table><thead><tr><th>رقم الشقة</th><th>اسم المالك</th></tr></thead><tbody id="apartmentsBody"><tr><td colspan="2">جاري التحميل...</td></tr></tbody></table>
+<div id="app" class="app">
+  <header class="topbar"><div class="brand">🏢 برج 34 ص <span style="font-weight:400;font-size:13px;opacity:.8">| إدارة الصيانة</span></div><div class="top-actions"><span id="userEmail" style="font-size:12px"></span><button id="logoutBtn" class="btn secondary small">تسجيل الخروج</button></div></header>
+  <div class="layout">
+    <aside class="sidebar">
+      <button class="nav-btn active" data-page="dashboard">🏠 الرئيسية</button>
+      <button class="nav-btn" data-page="residents">👥 السكان والشقق</button>
+      <button class="nav-btn" data-page="cashbox">💰 الصندوق</button>
+      <button class="nav-btn" data-page="income">📥 الإيرادات</button>
+      <button class="nav-btn" data-page="expenses">📤 المصروفات</button>
+      <button class="nav-btn" data-page="reports">📊 التقارير</button>
+    </aside>
+    <main class="main">
+      <div id="globalMessage" class="notice hidden"></div>
+      <section id="page-dashboard">
+        <div class="page-head"><div><h2>مرحبًا بك</h2><div class="muted">ملخص إدارة برج 34 ص</div></div><button class="btn" id="refreshBtn">↻ تحديث البيانات</button></div>
+        <div class="grid">
+          <div class="stat"><div class="label">إجمالي الشقق</div><div class="value" id="statApartments">—</div><small>شقة</small></div>
+          <div class="stat"><div class="label">مستحق الشهر</div><div class="value" id="statDue">—</div><small>جنيه</small></div>
+          <div class="stat"><div class="label">تم السداد بالكامل</div><div class="value" id="statPaid">—</div><small>شقة</small></div>
+          <div class="stat"><div class="label">لم تسدد بالكامل</div><div class="value" id="statUnpaid">—</div><small>شقة</small></div>
         </div>
+        <div class="grid" style="margin-top:14px">
+          <div class="stat"><div class="label">رصيد الكاش</div><div class="value" id="statCash">—</div><small>جنيه</small></div>
+          <div class="stat"><div class="label">رصيد InstaPay</div><div class="value" id="statInsta">—</div><small>جنيه</small></div>
+          <div class="stat"><div class="label">إجمالي المحصل</div><div class="value" id="statCollected">—</div><small>جنيه هذا الشهر</small></div>
+          <div class="stat"><div class="label">المتبقي من المستحق</div><div class="value" id="statRemaining">—</div><small>جنيه هذا الشهر</small></div>
+        </div>
+        <div class="panel"><h3>ملخص الشهر الحالي</h3><div id="monthSummary" class="muted">جارٍ تحميل البيانات...</div></div>
       </section>
-      <footer>نظام إدارة وصيانة برج 34 ص</footer>
-    </div>
-  </main>
 
-  <script type="module">
-    import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+      <section id="page-residents" class="hidden">
+        <div class="page-head"><div><h2>السكان والشقق</h2><div class="muted">تعديل بيانات الشقق وحالتها وتسجيل التحصيل</div></div><button class="btn" id="addApartmentBtn">+ إضافة / تعديل شقة</button></div>
+        <div class="toolbar"><input id="apartmentSearch" placeholder="بحث برقم الشقة أو اسم المالك" /><select id="statusFilter"><option value="">كل الحالات</option><option value="ساكنة">ساكنة</option><option value="مقفولة">مقفولة</option></select></div>
+        <div class="panel"><div class="table-wrap"><table><thead><tr><th>الشقة</th><th>المالك</th><th>الدور</th><th>الهاتف</th><th>الحالة</th><th>مستحق الشهر</th><th>المسدد</th><th>المتبقي</th><th>إجراءات</th></tr></thead><tbody id="apartmentsBody"></tbody></table></div></div>
+      </section>
 
-    const SUPABASE_URL = 'https://glagrggukkpsgnknkthk.supabase.co';
-    const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_jG6r0PgV2ill6vOx3da66Q_QPFQwAoO';
-    const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+      <section id="page-cashbox" class="hidden">
+        <div class="page-head"><div><h2>الصندوق</h2><div class="muted">الأرصدة والحركات حسب وسيلة الدفع</div></div><button class="btn" id="cashRefresh">تحديث الصندوق</button></div>
+        <div class="grid"><div class="stat"><div class="label">رصيد الكاش</div><div class="value" id="cashBalance">0</div></div><div class="stat"><div class="label">رصيد InstaPay</div><div class="value" id="instaBalance">0</div></div><div class="stat"><div class="label">إجمالي الإيرادات</div><div class="value" id="cashIncome">0</div></div><div class="stat"><div class="label">إجمالي المصروفات</div><div class="value" id="cashExpenses">0</div></div></div>
+        <div class="panel"><h3>حركة الصندوق</h3><div class="toolbar"><select id="cashMethodFilter"><option value="">كل الوسائل</option><option>كاش</option><option>InstaPay</option></select></div><div class="table-wrap"><table><thead><tr><th>التاريخ</th><th>النوع</th><th>البيان</th><th>الشقة</th><th>الوسيلة</th><th>المبلغ</th><th>الاتجاه</th></tr></thead><tbody id="cashMovementsBody"></tbody></table></div></div>
+      </section>
 
-    const loginView = document.getElementById('loginView');
-    const appView = document.getElementById('appView');
-    const loginForm = document.getElementById('loginForm');
-    const loginMessage = document.getElementById('loginMessage');
-    const appMessage = document.getElementById('appMessage');
+      <section id="page-income" class="hidden">
+        <div class="page-head"><div><h2>الإيرادات</h2><div class="muted">تسجيل الإيرادات الأخرى ومراجعة التحصيلات</div></div><button class="btn" id="addIncomeBtn">+ إيراد آخر</button></div>
+        <div class="panel"><h3>إضافة إيراد آخر</h3><form id="incomeForm" class="form-grid"><div class="field"><label>البيان</label><input name="description" required /></div><div class="field"><label>المبلغ بالجنيه</label><input name="amount" type="number" min="0.01" step="0.01" required /></div><div class="field"><label>التاريخ</label><input name="income_date" type="date" required /></div><div class="field"><label>التصنيف</label><select name="category"><option>إيرادات أخرى</option><option>تبرعات</option><option>عوائد</option><option>أخرى</option></select></div><div class="field"><label>وسيلة التحصيل</label><select name="payment_method"><option>كاش</option><option>InstaPay</option></select></div><div class="field"><label>ملاحظات</label><input name="notes" /></div><div class="full"><button class="btn green" type="submit">حفظ الإيراد</button></div></form></div>
+        <div class="panel"><h3>الإيرادات الأخرى المسجلة</h3><div class="table-wrap"><table><thead><tr><th>التاريخ</th><th>البيان</th><th>التصنيف</th><th>الوسيلة</th><th>المبلغ</th></tr></thead><tbody id="incomeBody"></tbody></table></div></div>
+      </section>
 
-    function showMessage(el, message, isError=false) {
-      el.textContent = message;
-      el.classList.remove('hidden', 'error');
-      if (isError) el.classList.add('error');
-    }
+      <section id="page-expenses" class="hidden">
+        <div class="page-head"><div><h2>المصروفات</h2><div class="muted">تسجيل المصروفات وخصمها من وسيلة الصرف المحددة</div></div></div>
+        <div class="panel"><h3>تسجيل مصروف جديد</h3><form id="expenseForm" class="form-grid"><div class="field"><label>البيان</label><input name="description" required /></div><div class="field"><label>المبلغ بالجنيه</label><input name="amount" type="number" min="0.01" step="0.01" required /></div><div class="field"><label>التاريخ</label><input name="expense_date" type="date" required /></div><div class="field"><label>التصنيف</label><select name="category"><option>الكهرباء</option><option>مصاريف الحارس</option><option>المياه</option><option>الزبال</option><option>ضيافة</option><option>أعمال أخرى</option><option>إصلاحات أخرى</option></select></div><div class="field"><label>وسيلة الصرف</label><select name="payment_method"><option>كاش</option><option>InstaPay</option></select></div><div class="field"><label>ملاحظات</label><input name="notes" /></div><div class="full"><button class="btn green" type="submit">حفظ المصروف</button></div></form></div>
+        <div class="panel"><h3>المصروفات المسجلة</h3><div class="table-wrap"><table><thead><tr><th>التاريخ</th><th>البيان</th><th>التصنيف</th><th>الوسيلة</th><th>المبلغ</th></tr></thead><tbody id="expensesBody"></tbody></table></div></div>
+      </section>
 
-    function showApp(session) {
-      loginView.classList.toggle('hidden', !!session);
-      appView.classList.toggle('hidden', !session);
-      if (session) loadApartments();
-    }
+      <section id="page-reports" class="hidden">
+        <div class="page-head"><div><h2>التقارير</h2><div class="muted">ملخص التحصيل والوضع المالي حسب الشهر</div></div></div>
+        <div class="panel"><h3>تقرير التحصيل الشهري</h3><div class="table-wrap"><table><thead><tr><th>الشهر</th><th>عدد الشقق</th><th>المستحق</th><th>المحصل</th><th>المتبقي</th><th>نسبة التحصيل</th></tr></thead><tbody id="collectionReportBody"></tbody></table></div></div>
+        <div class="panel"><h3>التقرير المالي الشهري</h3><div class="table-wrap"><table><thead><tr><th>الشهر</th><th>صيانة</th><th>إيرادات أخرى</th><th>إجمالي الإيرادات</th><th>المصروفات</th><th>الصافي</th></tr></thead><tbody id="financialReportBody"></tbody></table></div></div>
+      </section>
+      <div class="footer-note">نظام إدارة برج 34 ص — البيانات محفوظة في قاعدة Supabase الحالية.</div>
+    </main>
+  </div>
+</div>
 
-    async function loadApartments() {
-      showMessage(appMessage, 'جاري تحميل بيانات الشقق...');
-      const { data, error } = await supabase
-        .from('apartments')
-        .select('apartment_no, owner_name')
-        .order('apartment_no', { ascending: true });
+<div id="modalRoot"></div>
 
-      if (error) {
-        document.getElementById('apartmentsBody').innerHTML =
-          '<tr><td colspan="2">تعذر تحميل البيانات. راجع صلاحيات SELECT وسياسات RLS لجدول apartments.</td></tr>';
-        showMessage(appMessage, 'خطأ في قراءة الشقق: ' + error.message, true);
-        document.getElementById('apartmentCount').textContent = '—';
-        document.getElementById('expectedTotal').textContent = '—';
-        return;
-      }
-
-      const rows = data || [];
-      document.getElementById('apartmentCount').textContent = rows.length;
-      document.getElementById('expectedTotal').textContent = (rows.length * 100).toLocaleString('ar-EG') + ' جنيه';
-      const body = document.getElementById('apartmentsBody');
-      body.replaceChildren();
-
-      if (!rows.length) {
-        const tr = document.createElement('tr');
-        const td = document.createElement('td');
-        td.colSpan = 2; td.textContent = 'لا توجد شقق ظاهرة لهذا الحساب.';
-        tr.appendChild(td); body.appendChild(tr);
-      } else {
-        rows.forEach(apartment => {
-          const tr = document.createElement('tr');
-          const no = document.createElement('td');
-          const owner = document.createElement('td');
-          no.textContent = apartment.apartment_no ?? '';
-          owner.textContent = apartment.owner_name ?? '';
-          tr.append(no, owner); body.appendChild(tr);
-        });
-      }
-      showMessage(appMessage, 'تم الاتصال بقاعدة البيانات وقراءة ' + rows.length + ' شقة.');
-    }
-
-    loginForm.addEventListener('submit', async (event) => {
-      event.preventDefault();
-      const button = document.getElementById('loginButton');
-      button.disabled = true; button.textContent = 'جاري تسجيل الدخول...';
-      loginMessage.classList.add('hidden');
-      const { error } = await supabase.auth.signInWithPassword({
-        email: document.getElementById('email').value.trim(),
-        password: document.getElementById('password').value
-      });
-      button.disabled = false; button.textContent = 'تسجيل الدخول';
-      if (error) showMessage(loginMessage, 'تعذر تسجيل الدخول: ' + error.message, true);
-    });
-
-    document.getElementById('logoutButton').addEventListener('click', async () => {
-      await supabase.auth.signOut();
-    });
-    document.getElementById('refreshButton').addEventListener('click', loadApartments);
-
-    supabase.auth.onAuthStateChange((_event, session) => showApp(session));
-    const { data: { session } } = await supabase.auth.getSession();
-    showApp(session);
-  </script>
+<script type="module">
+const SUPABASE_URL = 'https://glagrggukkpsgnknkthk.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_jG6r0PgV2ill6vOx3da66Q_QPFQwAoO';
+const { createClient } = supabase;
+const db = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+const $ = id => document.getElementById(id);
+const money = n => Number(n || 0).toLocaleString('ar-EG',{maximumFractionDigits:2});
+const today = new Date();
+const todayISO = new Date(today.getTime()-today.getTimezoneOffset()*60000).toISOString().slice(0,10);
+const monthISO = todayISO.slice(0,7)+'-01';
+const monthName = d => new Date(d+'T00:00:00').toLocaleDateString('ar-EG',{year:'numeric',month:'long'});
+let apartments=[], monthlyRows=[], movements=[], balances=[], incomes=[], expenses=[];
+function msg(text,type='notice'){const el=$('globalMessage');el.textContent=text;el.className='notice '+(type==='error'?'error':type==='success'?'success':'');el.classList.remove('hidden');window.scrollTo({top:0,behavior:'smooth'});setTimeout(()=>el.classList.add('hidden'),6000)}
+function showLogin(text=''){ $('loginScreen').style.display='grid';$('app').style.display='none';if(text){$('loginMessage').textContent=text;$('loginMessage').classList.remove('hidden')} }
+function showApp(session){$('loginScreen').style.display='none';$('app').style.display='block';$('userEmail').textContent=session.user.email||'';loadAll();}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function emptyRow(cols,text='لا توجد بيانات'){return `<tr><td colspan="${cols}" class="empty">${text}</td></tr>`}
+function formObject(form){return Object.fromEntries(new FormData(form).entries())}
+function openModal(title,content){$('modalRoot').innerHTML=`<div class="modal-backdrop" id="modalBackdrop"><div class="modal"><div class="modal-head"><h3>${title}</h3><button class="close" id="closeModal">إغلاق ✕</button></div>${content}</div></div>`;$('closeModal').onclick=closeModal;$('modalBackdrop').onclick=e=>{if(e.target.id==='modalBackdrop')closeModal()}}
+function closeModal(){$('modalRoot').innerHTML=''}
+async function loadAll(){
+  try{
+    const [a,m,b,cm,i,e,cr,fr]=await Promise.all([
+      db.from('apartments').select('apartment_no,owner_name,phone,floor_no,notes,apartment_status').order('apartment_no'),
+      db.from('apartment_monthly_report').select('*').eq('month',monthISO).order('apartment_no'),
+      db.from('cashbox_balances').select('*'),
+      db.from('cashbox_movements').select('*').order('transaction_date',{ascending:false}).limit(300),
+      db.from('other_income').select('*').order('income_date',{ascending:false}).limit(200),
+      db.from('expenses').select('*').order('expense_date',{ascending:false}).limit(200),
+      db.from('monthly_collection_report').select('*').order('month',{ascending:false}).limit(24),
+      db.from('monthly_financial_report').select('*').order('month',{ascending:false}).limit(24)
+    ]);
+    for(const r of [a,m,b,cm,i,e,cr,fr])if(r.error)throw r.error;
+    apartments=a.data||[];monthlyRows=m.data||[];balances=b.data||[];movements=cm.data||[];incomes=i.data||[];expenses=e.data||[];
+    renderDashboard();renderApartments();renderCashbox();renderIncome();renderExpenses();renderReports(cr.data||[],fr.data||[]);
+  }catch(err){msg('تعذر تحميل بعض البيانات: '+err.message,'error')}
+}
+function renderDashboard(){
+ const due=monthlyRows.reduce((s,r)=>s+Number(r.monthly_due||0),0),col=monthlyRows.reduce((s,r)=>s+Number(r.paid_amount||0),0),rem=monthlyRows.reduce((s,r)=>s+Number(r.remaining_amount||0),0),paid=monthlyRows.filter(r=>r.payment_status==='مدفوع').length,unpaid=monthlyRows.length-paid;
+ $('statApartments').textContent=apartments.length;$('statDue').textContent=money(due);$('statPaid').textContent=paid;$('statUnpaid').textContent=unpaid;$('statCollected').textContent=money(col);$('statRemaining').textContent=money(rem);
+ const cash=balances.find(x=>x.payment_method==='كاش'),insta=balances.find(x=>x.payment_method==='InstaPay');$('statCash').textContent=money(cash?.balance);$('statInsta').textContent=money(insta?.balance);
+ $('monthSummary').textContent=`${monthName(monthISO)}: المستحق ${money(due)} جنيه، تم تحصيل ${money(col)} جنيه، والمتبقي ${money(rem)} جنيه.`;
+}
+function renderApartments(){
+ const q=$('apartmentSearch').value.trim().toLowerCase(),st=$('statusFilter').value;
+ const rows=apartments.filter(a=>(!st||a.apartment_status===st)&&(!q||String(a.apartment_no).includes(q)||(a.owner_name||'').toLowerCase().includes(q)));
+ $('apartmentsBody').innerHTML=rows.map(a=>{const r=monthlyRows.find(x=>x.apartment_no===a.apartment_no)||{};return `<tr><td>${a.apartment_no}</td><td>${esc(a.owner_name)}</td><td>${esc(a.floor_no??'—')}</td><td>${esc(a.phone||'—')}</td><td><span class="status ${a.apartment_status==='ساكنة'?'good':'warn'}">${esc(a.apartment_status||'غير محدد')}</span></td><td>${money(r.monthly_due)}</td><td>${money(r.paid_amount)}</td><td>${money(r.remaining_amount)}</td><td><button class="btn small secondary" data-edit="${a.apartment_no}">تعديل</button> <button class="btn small" data-pay="${a.apartment_no}">تحصيل</button></td></tr>`}).join('')||emptyRow(9);
+ document.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>editApartment(Number(b.dataset.edit)));document.querySelectorAll('[data-pay]').forEach(b=>b.onclick=()=>payApartment(Number(b.dataset.pay)));
+}
+function editApartment(no=null){
+ const a=apartments.find(x=>x.apartment_no===no)||{apartment_no:'',owner_name:'',floor_no:'',phone:'',notes:'',apartment_status:'مقفولة'};
+ openModal(no?'تعديل بيانات الشقة':'إضافة شقة',`<form id="apartmentForm" class="form-grid"><div class="field"><label>رقم الشقة</label><input name="apartment_no" type="number" required value="${esc(a.apartment_no)}" ${no?'readonly':''}></div><div class="field"><label>اسم المالك</label><input name="owner_name" required value="${esc(a.owner_name)}"></div><div class="field"><label>الدور</label><input name="floor_no" type="number" required value="${esc(a.floor_no)}"></div><div class="field"><label>رقم الهاتف</label><input name="phone" value="${esc(a.phone||'')}"></div><div class="field"><label>حالة الشقة</label><select name="apartment_status"><option ${a.apartment_status==='ساكنة'?'selected':''}>ساكنة</option><option ${a.apartment_status==='مقفولة'?'selected':''}>مقفولة</option></select></div><div class="field full"><label>ملاحظات</label><textarea name="notes">${esc(a.notes||'')}</textarea></div><div class="full"><button class="btn green">حفظ البيانات</button></div></form>`);
+ $('apartmentForm').onsubmit=async ev=>{ev.preventDefault();const x=formObject(ev.target);x.apartment_no=Number(x.apartment_no);x.floor_no=Number(x.floor_no);const result=no?await db.from('apartments').update(x).eq('apartment_no',no):await db.from('apartments').insert(x);if(result.error){msg(result.error.message,'error');return}closeModal();msg('تم حفظ بيانات الشقة بنجاح','success');await loadAll()};
+}
+function payApartment(no){
+ const a=apartments.find(x=>x.apartment_no===no),r=monthlyRows.find(x=>x.apartment_no===no)||{},remaining=Number(r.remaining_amount||0);
+ openModal('تسجيل تحصيل — شقة '+no,`<div class="notice">المستحق لهذا الشهر: ${money(r.monthly_due)} جنيه — المتبقي: ${money(remaining)} جنيه</div><form id="paymentForm" class="form-grid"><div class="field"><label>المبلغ</label><input name="amount" type="number" min="0.01" step="0.01" required value="${remaining||''}"></div><div class="field"><label>تاريخ التحصيل</label><input name="payment_date" type="date" required value="${todayISO}"></div><div class="field"><label>الشهر المستحق</label><input name="due_month" type="date" required value="${monthISO}"></div><div class="field"><label>وسيلة التحصيل</label><select name="payment_method"><option>كاش</option><option>InstaPay</option></select></div><div class="field full"><label>ملاحظات</label><input name="notes" placeholder="مثال: تحصيل مديونية شهر ديسمبر 2026"></div><div class="full"><button class="btn green">تأكيد التحصيل</button></div></form>`);
+ $('paymentForm').onsubmit=async ev=>{ev.preventDefault();const x=formObject(ev.target);x.apartment_no=no;x.amount=Number(x.amount);x.due_month=x.due_month.slice(0,7)+'-01';const result=await db.from('payments').insert(x);if(result.error){msg(result.error.message,'error');return}closeModal();msg('تم تسجيل التحصيل بنجاح','success');await loadAll()};
+}
+function renderCashbox(){
+ const c=balances.find(x=>x.payment_method==='كاش'),i=balances.find(x=>x.payment_method==='InstaPay');
+ $('cashBalance').textContent=money(c?.balance);$('instaBalance').textContent=money(i?.balance);$('cashIncome').textContent=money(balances.reduce((s,x)=>s+Number(x.total_income||0),0));$('cashExpenses').textContent=money(balances.reduce((s,x)=>s+Number(x.total_expenses||0),0));
+ const f=$('cashMethodFilter').value,rows=movements.filter(x=>!f||x.payment_method===f);
+ $('cashMovementsBody').innerHTML=rows.map(x=>`<tr><td>${esc(x.transaction_date)}</td><td>${esc(x.transaction_type)}</td><td>${esc(x.description)}</td><td>${esc(x.apartment_no??'—')}</td><td>${esc(x.payment_method)}</td><td>${money(x.amount)}</td><td><span class="status ${x.direction==='إيراد'?'good':'bad'}">${esc(x.direction)}</span></td></tr>`).join('')||emptyRow(7);
+}
+function renderIncome(){$('incomeBody').innerHTML=incomes.map(x=>`<tr><td>${esc(x.income_date)}</td><td>${esc(x.description)}</td><td>${esc(x.category||'—')}</td><td>${esc(x.payment_method)}</td><td>${money(x.amount)}</td></tr>`).join('')||emptyRow(5)}
+function renderExpenses(){$('expensesBody').innerHTML=expenses.map(x=>`<tr><td>${esc(x.expense_date)}</td><td>${esc(x.description)}</td><td>${esc(x.category||'—')}</td><td>${esc(x.payment_method)}</td><td>${money(x.amount)}</td></tr>`).join('')||emptyRow(5)}
+function renderReports(cr,fr){
+ $('collectionReportBody').innerHTML=cr.map(x=>`<tr><td>${monthName(x.month)}</td><td>${x.total_apartments}</td><td>${money(x.total_due)}</td><td>${money(x.total_collected)}</td><td>${money(x.total_remaining)}</td><td>${money(x.collection_percentage)}%</td></tr>`).join('')||emptyRow(6);
+ $('financialReportBody').innerHTML=fr.map(x=>`<tr><td>${monthName(x.month)}</td><td>${money(x.maintenance_income)}</td><td>${money(x.other_income)}</td><td>${money(x.total_income)}</td><td>${money(x.total_expenses)}</td><td>${money(x.net_balance)}</td></tr>`).join('')||emptyRow(6);
+}
+$('loginForm').onsubmit=async e=>{e.preventDefault();$('loginMessage').classList.add('hidden');const {data,error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error){$('loginMessage').textContent=error.message;$('loginMessage').classList.remove('hidden');return}showApp(data.session)};
+$('logoutBtn').onclick=async()=>{await db.auth.signOut();showLogin()};
+$('refreshBtn').onclick=loadAll;$('cashRefresh').onclick=loadAll;
+document.querySelectorAll('.nav-btn').forEach(b=>b.onclick=()=>{document.querySelectorAll('.nav-btn').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));$('page-'+b.dataset.page).classList.remove('hidden')});
+$('addApartmentBtn').onclick=()=>editApartment();$('apartmentSearch').oninput=renderApartments;$('statusFilter').onchange=renderApartments;$('cashMethodFilter').onchange=renderCashbox;
+$('addIncomeBtn').onclick=()=>{$('incomeForm').scrollIntoView({behavior:'smooth'})};
+$('incomeForm').income_date.value=todayISO;$('expenseForm').expense_date.value=todayISO;
+$('incomeForm').onsubmit=async e=>{e.preventDefault();const x=formObject(e.target);x.amount=Number(x.amount);const {error}=await db.from('other_income').insert(x);if(error){msg(error.message,'error');return}e.target.reset();e.target.income_date.value=todayISO;msg('تم تسجيل الإيراد بنجاح','success');await loadAll()};
+$('expenseForm').onsubmit=async e=>{e.preventDefault();const x=formObject(e.target);x.amount=Number(x.amount);const {error}=await db.from('expenses').insert(x);if(error){msg(error.message,'error');return}e.target.reset();e.target.expense_date.value=todayISO;msg('تم تسجيل المصروف بنجاح','success');await loadAll()};
+const {data:{session}}=await db.auth.getSession();if(session)showApp(session);else showLogin();
+db.auth.onAuthStateChange((_event,session)=>{if(session&&$('app').style.display!=='block')showApp(session);else if(!session)showLogin()});
+</script>
 </body>
 </html>
